@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calorie & Protein Calculator</title>
+  <style>
+    :root {
+      --bg-grad:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.22), transparent 45%),
+        linear-gradient(155deg, #040914 0%, #0b1428 55%, #060b16 100%);
+      --card-bg: rgba(13, 21, 38, 0.9);
+      --card-border: rgba(56, 189, 248, 0.45);
+      --card-shadow:
+        0 0 35px rgba(14, 165, 233, 0.22),
+        0 0 70px rgba(139, 92, 246, 0.12),
+        inset 0 0 20px rgba(56, 189, 248, 0.08);
+      --corner-glow: #38bdf8;
+      --corner-glow-2: #c084fc;
+      --title-grad: linear-gradient(90deg, #38bdf8, #c084fc);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --label-color: #93c5fd;
+      --accent-1: #38bdf8;
+      --accent-2: #c084fc;
+      --accent-soft: #7dd3fc;
+      --prot-soft: #d8b4fe;
+      --input-bg: rgba(3, 8, 20, 0.9);
+      --input-border: rgba(125, 211, 252, 0.3);
+      --btn-grad: linear-gradient(90deg, #38bdf8, #818cf8);
+      --btn-text: #04101f;
+      --btn-shadow: 0 0 22px rgba(56, 189, 248, 0.38);
+      --item-bg: rgba(23, 35, 59, 0.85);
+      --item-border: rgba(56, 189, 248, 0.2);
+      --cal-panel-bg: linear-gradient(120deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.16));
+      --cal-panel-border: rgba(125, 211, 252, 0.45);
+      --prot-panel-bg: linear-gradient(120deg, rgba(168, 85, 247, 0.15), rgba(56, 189, 248, 0.1));
+      --prot-panel-border: rgba(192, 132, 252, 0.45);
+      --orb-bg: radial-gradient(circle at 30% 30%, rgba(125, 211, 252, 0.6), rgba(37, 99, 235, 0.1));
+      --orb-border: rgba(56, 189, 248, 0.5);
+      --orb-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
+      --ring-bg: rgba(168, 85, 247, 0.12);
+      --ring-border: rgba(192, 132, 252, 0.55);
+      --ring-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
+    }
+
+    body[data-theme="solar"] {
+      --bg-grad:
+        radial-gradient(circle at 18% 22%, rgba(251, 146, 60, 0.24), transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(250, 204, 21, 0.2), transparent 45%),
+        linear-gradient(155deg, #120904 0%, #241208 55%, #0e0703 100%);
+      --card-bg: rgba(28, 15, 8, 0.92);
+      --card-border: rgba(251, 146, 60, 0.48);
+      --card-shadow:
+        0 0 35px rgba(249, 115, 22, 0.22),
+        0 0 70px rgba(250, 204, 21, 0.12),
+        inset 0 0 20px rgba(251, 146, 60, 0.08);
+      --corner-glow: #fb923c;
+      --corner-glow-2: #facc15;
+      --title-grad: linear-gradient(90deg, #fb923c, #facc15);
+      --text-main: #fff7ed;
+      --text-muted: #c2a38a;
+      --label-color: #fdba74;
+      --accent-1: #fb923c;
+      --accent-2: #facc15;
+      --accent-soft: #fed7aa;
+      --prot-soft: #fef08a;
+      --input-bg: rgba(16, 8, 4, 0.92);
+      --input-border: rgba(251, 146, 60, 0.34);
+      --btn-grad: linear-gradient(90deg, #f97316, #facc15);
+      --btn-text: #1c0c02;
+      --btn-shadow: 0 0 22px rgba(251, 146, 60, 0.38);
+      --item-bg: rgba(45, 23, 11, 0.86);
+      --item-border: rgba(251, 146, 60, 0.24);
+      --cal-panel-bg: linear-gradient(120deg, rgba(251, 146, 60, 0.16), rgba(250, 204, 21, 0.12));
+      --cal-panel-border: rgba(251, 146, 60, 0.48);
+      --prot-panel-bg: linear-gradient(120deg, rgba(250, 204, 21, 0.15), rgba(251, 146, 60, 0.1));
+      --prot-panel-border: rgba(250, 204, 21, 0.48);
+      --orb-bg: radial-gradient(circle at 30% 30%, rgba(253, 186, 116, 0.65), rgba(234, 88, 12, 0.12));
+      --orb-border: rgba(251, 146, 60, 0.55);
+      --orb-shadow: 0 0 18px rgba(251, 146, 60, 0.34);
+      --ring-bg: rgba(250, 204, 21, 0.12);
+      --ring-border: rgba(250, 204, 21, 0.55);
+      --ring-shadow: 0 0 16px rgba(250, 204, 21, 0.3);
+    }
+
+    body[data-theme="matrix"] {
+      --bg-grad:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(45, 212, 191, 0.18), transparent 45%),
+        linear-gradient(155deg, #03100b 0%, #071e16 55%, #030d09 100%);
+      --card-bg: rgba(8, 25, 18, 0.92);
+      --card-border: rgba(52, 211, 153, 0.46);
+      --card-shadow:
+        0 0 35px rgba(16, 185, 129, 0.22),
+        0 0 70px rgba(45, 212, 191, 0.12),
+        inset 0 0 20px rgba(52, 211, 153, 0.08);
+      --corner-glow: #34d399;
+      --corner-glow-2: #2dd4bf;
+      --title-grad: linear-gradient(90deg, #34d399, #2dd4bf);
+      --text-main: #ecfdf5;
+      --text-muted: #86b3a1;
+      --label-color: #6ee7b7;
+      --accent-1: #34d399;
+      --accent-2: #2dd4bf;
+      --accent-soft: #a7f3d0;
+      --prot-soft: #99f6e4;
+      --input-bg: rgba(3, 13, 9, 0.92);
+      --input-border: rgba(52, 211, 153, 0.34);
+      --btn-grad: linear-gradient(90deg, #10b981, #2dd4bf);
+      --btn-text: #02140d;
+      --btn-shadow: 0 0 22px rgba(52, 211, 153, 0.38);
+      --item-bg: rgba(13, 41, 30, 0.86);
+      --item-border: rgba(52, 211, 153, 0.24);
+      --cal-panel-bg: linear-gradient(120deg, rgba(52, 211, 153, 0.16), rgba(45, 212, 191, 0.12));
+      --cal-panel-border: rgba(52, 211, 153, 0.48);
+      --prot-panel-bg: linear-gradient(120deg, rgba(45, 212, 191, 0.15), rgba(52, 211, 153, 0.1));
+      --prot-panel-border: rgba(45, 212, 191, 0.48);
+      --orb-bg: radial-gradient(circle at 30% 30%, rgba(110, 231, 183, 0.62), rgba(16, 185, 129, 0.1));
+      --orb-border: rgba(52, 211, 153, 0.55);
+      --orb-shadow: 0 0 18px rgba(52, 211, 153, 0.34);
+      --ring-bg: rgba(45, 212, 191, 0.12);
+      --ring-border: rgba(45, 212, 191, 0.55);
+      --ring-shadow: 0 0 16px rgba(45, 212, 191, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      color: var(--text-main);
+      background: var(--bg-grad);
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      background: var(--orb-bg);
+      border: 1px solid var(--orb-border);
+      box-shadow: var(--orb-shadow);
+      will-change: transform;
+    }
+    .orb.ring {
+      border-radius: 24%;
+      background: var(--ring-bg);
+      border: 1px solid var(--ring-border);
+      box-shadow: var(--ring-shadow);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Separate top theme bar above calculator */
+    .top-theme-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 13px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+    }
+    .theme-badge-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--label-color);
+    }
+    .theme-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--corner-glow);
+      box-shadow: 0 0 10px var(--corner-glow);
+    }
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--card-border);
+    }
+    .theme-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+    .theme-btn.active {
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      box-shadow: 0 0 12px var(--card-border);
+    }
+
+    /* Rectangular calculator card with moving corner neon accents */
+    .calc-card {
+      position: relative;
+      width: 100%;
+      padding: 26px;
+      border-radius: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .corner-beam {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      pointer-events: none;
+      z-index: 2;
+      animation: cornerPulse 2.4s ease-in-out infinite alternate;
+    }
+    .corner-beam::before,
+    .corner-beam::after {
+      content: "";
+      position: absolute;
+      background: var(--corner-glow);
+      box-shadow: 0 0 12px var(--corner-glow), 0 0 24px var(--corner-glow);
+    }
+    .corner-beam.tl { top: 0; left: 0; animation-delay: 0s; }
+    .corner-beam.tl::before { top: 0; left: 0; width: 42px; height: 3px; }
+    .corner-beam.tl::after { top: 0; left: 0; width: 3px; height: 42px; }
+
+    .corner-beam.tr { top: 0; right: 0; animation-delay: -0.6s; }
+    .corner-beam.tr::before { top: 0; right: 0; width: 42px; height: 3px; background: var(--corner-glow-2); box-shadow: 0 0 12px var(--corner-glow-2), 0 0 24px var(--corner-glow-2); }
+    .corner-beam.tr::after { top: 0; right: 0; width: 3px; height: 42px; background: var(--corner-glow-2); box-shadow: 0 0 12px var(--corner-glow-2), 0 0 24px var(--corner-glow-2); }
+
+    .corner-beam.br { bottom: 0; right: 0; animation-delay: -1.2s; }
+    .corner-beam.br::before { bottom: 0; right: 0; width: 42px; height: 3px; }
+    .corner-beam.br::after { bottom: 0; right: 0; width: 3px; height: 42px; }
+
+    .corner-beam.bl { bottom: 0; left: 0; animation-delay: -1.8s; }
+    .corner-beam.bl::before { bottom: 0; left: 0; width: 42px; height: 3px; background: var(--corner-glow-2); box-shadow: 0 0 12px var(--corner-glow-2), 0 0 24px var(--corner-glow-2); }
+    .corner-beam.bl::after { bottom: 0; left: 0; width: 3px; height: 42px; background: var(--corner-glow-2); box-shadow: 0 0 12px var(--corner-glow-2), 0 0 24px var(--corner-glow-2); }
+
+    .rim-runner {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 90px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--corner-glow), var(--corner-glow-2), transparent);
+      box-shadow: 0 0 14px var(--corner-glow);
+      pointer-events: none;
+      z-index: 3;
+      animation: topSweep 3.6s linear infinite;
+    }
+    .rim-runner-bottom {
+      position: absolute;
+      bottom: -1px;
+      right: 0;
+      width: 90px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--corner-glow-2), var(--corner-glow), transparent);
+      box-shadow: 0 0 14px var(--corner-glow-2);
+      pointer-events: none;
+      z-index: 3;
+      animation: bottomSweep 3.6s linear infinite;
+    }
+
+    @keyframes cornerPulse {
+      0% { transform: scale(0.94); opacity: 0.75; }
+      100% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes topSweep {
+      0% { left: -90px; opacity: 0.3; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: calc(100% + 90px); opacity: 0.3; }
+    }
+    @keyframes bottomSweep {
+      0% { right: -90px; opacity: 0.3; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { right: calc(100% + 90px); opacity: 0.3; }
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: 0.6px;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: var(--accent-soft);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      font-weight: 700;
+    }
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .field { flex: 1; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--label-color);
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    select, input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 14px var(--card-border);
+    }
+    .add-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--btn-text);
+      background: var(--btn-grad);
+      box-shadow: var(--btn-shadow);
+      cursor: pointer;
+    }
+    .list {
+      margin-top: 20px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-left: 4px solid var(--accent-1);
+    }
+    .item-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .item-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .item-right { display: flex; align-items: center; gap: 10px; }
+    .badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .kcal-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .prot-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--prot-soft);
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .del-btn:hover { background: rgba(239, 68, 68, 0.35); }
+    .summary-stack {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .total-panel, .protein-panel {
+      padding: 15px 18px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-panel {
+      background: var(--cal-panel-bg);
+      border: 1px solid var(--cal-panel-border);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+    }
+    .protein-panel {
+      background: var(--prot-panel-bg);
+      border: 1px solid var(--prot-panel-border);
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.25);
+    }
+    .metric-left { display: flex; align-items: center; gap: 10px; }
+    .metric-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .cal-icon {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--cal-panel-border);
+    }
+    .prot-icon {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--prot-panel-border);
+    }
+    .total-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .total-num {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--accent-1);
+      text-shadow: 0 0 14px var(--card-border);
+    }
+    .prot-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--prot-soft);
+      text-shadow: 0 0 14px var(--prot-panel-border);
+    }
+    .clear-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clear-btn:hover {
+      border-color: var(--accent-1);
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body data-theme="neon">
+
+<div class="bg-layer" id="bgLayer"></div>
+
+<div class="app-shell">
+  <div class="top-theme-bar" id="themeBar">
+    <span class="theme-badge-label"><span class="theme-dot"></span>THEME MODE</span>
+    <div class="theme-switch" role="group" aria-label="Theme Mode">
+      <button type="button" class="theme-btn active" data-mode="neon" onclick="setTheme('neon')">NEON</button>
+      <button type="button" class="theme-btn" data-mode="solar" onclick="setTheme('solar')">SOLAR</button>
+      <button type="button" class="theme-btn" data-mode="matrix" onclick="setTheme('matrix')">MATRIX</button>
+    </div>
+  </div>
+
+  <div class="calc-card" id="calcCard">
+    <span class="corner-beam tl"></span>
+    <span class="corner-beam tr"></span>
+    <span class="corner-beam br"></span>
+    <span class="corner-beam bl"></span>
+    <span class="rim-runner"></span>
+    <span class="rim-runner-bottom"></span>
+
+    <div class="header-bar">
+      <h2>⚡ Calorie Calculator</h2>
+      <span class="tag" id="modeTag">NEON</span>
+    </div>
+
+    <div class="input-row">
+      <div class="field">
+        <label for="foodSelect">Food Name</label>
+        <select id="foodSelect" onchange="updateUnit()">
+          <option value="100" data-p="3" data-u="piece">Roti (1 pc - 100 kcal)</option>
+          <option value="145" data-p="4.2" data-u="piece">Ghee Roti / Paratha (1 pc - 145 kcal)</option>
+          <option value="1.15" data-p="0.045" data-u="ml">Buffalo Milk (100ml - 115 kcal)</option>
+          <option value="0.62" data-p="0.032" data-u="ml">Toned Milk (100ml - 62 kcal)</option>
+          <option value="9" data-p="0" data-u="gm">Buffalo Ghee (1gm - 9 kcal)</option>
+          <option value="7.2" data-p="0.008" data-u="gm">Butter (1gm - 7.2 kcal)</option>
+          <option value="3.45" data-p="0.52" data-u="gm">Soya Chunks (100gm - 345 kcal)</option>
+          <option value="90" data-p="1.1" data-u="piece">Banana (1 pc - 90 kcal)</option>
+          <option value="1.3" data-p="0.027" data-u="gm">Cooked Rice (100gm - 130 kcal)</option>
+          <option value="3.6" data-p="0.07" data-u="gm">Raw Rice (100gm - 360 kcal)</option>
+          <option value="3.64" data-p="0.13" data-u="gm">Wheat Atta (100gm - 364 kcal)</option>
+          <option value="1.2" data-p="0.065" data-u="gm">Arhar Dal Cooked (100gm - 120 kcal)</option>
+          <option value="1.15" data-p="0.07" data-u="gm">Moong Dal Cooked (100gm - 115 kcal)</option>
+          <option value="3.6" data-p="0.19" data-u="gm">Soaked Chana (100gm - 360 kcal)</option>
+          <option value="3.47" data-p="0.24" data-u="gm">Moong Whole Raw (100gm - 347 kcal)</option>
+          <option value="75" data-p="6.3" data-u="piece">Boiled Egg (1 pc - 75 kcal)</option>
+          <option value="90" data-p="6.5" data-u="piece">Omelette / Fried Egg (1 pc - 90 kcal)</option>
+          <option value="0.6" data-p="0.035" data-u="gm">Curd / Dahi (100gm - 60 kcal)</option>
+          <option value="2.65" data-p="0.18" data-u="gm">Paneer (100gm - 265 kcal)</option>
+          <option value="5.67" data-p="0.258" data-u="gm">Peanuts / Groundnuts (100gm - 567 kcal)</option>
+          <option value="5.79" data-p="0.212" data-u="gm">Almonds / Badam (100gm - 579 kcal)</option>
+          <option value="3.89" data-p="0.169" data-u="gm">Rolled Oats (100gm - 389 kcal)</option>
+          <option value="3.8" data-p="0.2" data-u="gm">Weight Gainer (100gm - 380 kcal)</option>
+          <option value="0.93" data-p="0.02" data-u="gm">Boiled Potato (100gm - 93 kcal)</option>
+          <option value="0.52" data-p="0.003" data-u="gm">Apple (100gm - 52 kcal)</option>
+          <option value="0.47" data-p="0.009" data-u="gm">Orange (100gm - 47 kcal)</option>
+          <option value="0.41" data-p="0.012" data-u="gm">Mixed Bhaji / Greens (100gm - 41 kcal)</option>
+          <option value="3.84" data-p="0" data-u="gm">Jaggery / Gur (100gm - 384 kcal)</option>
+          <option value="3.04" data-p="0.003" data-u="gm">Honey (100gm - 304 kcal)</option>
+          <option value="35" data-p="0.7" data-u="cup">Sweetened Chai (1 cup - 35 kcal)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="qtyInput" id="qtyLabel">Quantity (piece)</label>
+        <input type="number" id="qtyInput" placeholder="e.g. 4" min="1" />
+      </div>
+    </div>
+
+    <button class="add-btn" onclick="addFood()">+ Add Item</button>
+
+    <div class="list" id="foodList"></div>
+
+    <div class="summary-stack">
+      <div class="total-panel">
+        <div class="metric-left">
+          <span class="metric-icon cal-icon">🔥</span>
+          <span class="total-title">Total Calories</span>
+        </div>
+        <span class="total-num"><span id="totalKcal">0</span> kcal</span>
+      </div>
+
+      <div class="protein-panel">
+        <div class="metric-left">
+          <span class="metric-icon prot-icon">💪</span>
+          <span class="total-title">Total Protein</span>
+        </div>
+        <span class="prot-num"><span id="totalProtein">0</span> g</span>
+      </div>
+    </div>
+
+    <button class="clear-btn" onclick="clearAll()">Clear All</button>
+  </div>
+</div>
+
+<script>
+  let totalKcal = 0;
+  let totalProtein = 0;
+  let currentTheme = "neon";
+  let audioCtx = null;
+
+  const themeAudioProfiles = {
+    neon: {
+      bgWave: "triangle", bgStart: 240, bgEnd: 140, bgGain: 0.16, bgDur: 0.15,
+      fleeWave: "sine", fleeStart: 520, fleeEnd: 1040, fleeGain: 0.11,
+      addWave: "triangle", addStart: 520, addEnd: 920, addGain: 0.09,
+      delWave: "sawtooth", delStart: 360, delEnd: 170, delGain: 0.05,
+      calcWave: "square", calcStart: 740, calcEnd: 560, calcGain: 0.035,
+      modeWave: "sine", modeStart: 440, modeEnd: 660, modeGain: 0.08
+    },
+    solar: {
+      bgWave: "sine", bgStart: 195, bgEnd: 115, bgGain: 0.17, bgDur: 0.17,
+      fleeWave: "triangle", fleeStart: 440, fleeEnd: 780, fleeGain: 0.11,
+      addWave: "sine", addStart: 460, addEnd: 780, addGain: 0.1,
+      delWave: "triangle", delStart: 300, delEnd: 150, delGain: 0.07,
+      calcWave: "triangle", calcStart: 620, calcEnd: 490, calcGain: 0.045,
+      modeWave: "triangle", modeStart: 390, modeEnd: 585, modeGain: 0.085
+    },
+    matrix: {
+      bgWave: "sawtooth", bgStart: 280, bgEnd: 165, bgGain: 0.14, bgDur: 0.14,
+      fleeWave: "square", fleeStart: 640, fleeEnd: 1280, fleeGain: 0.08,
+      addWave: "square", addStart: 580, addEnd: 1080, addGain: 0.075,
+      delWave: "square", delStart: 420, delEnd: 210, delGain: 0.05,
+      calcWave: "sine", calcStart: 880, calcEnd: 700, calcGain: 0.04,
+      modeWave: "square", modeStart: 520, modeEnd: 880, modeGain: 0.07
+    }
+  };
+
+  function setTheme(mode) {
+    if (!themeAudioProfiles[mode]) return;
+    currentTheme = mode;
+    document.body.setAttribute("data-theme", mode);
+    document.getElementById("modeTag").textContent = mode.toUpperCase();
+    document.querySelectorAll(".theme-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+    playSound("mode");
+  }
+
+  function playSound(mode) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const p = themeAudioProfiles[currentTheme] || themeAudioProfiles.neon;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+
+      let wave = p.calcWave;
+      let f1 = p.calcStart;
+      let f2 = p.calcEnd;
+      let peak = p.calcGain;
+      let dur = 0.06;
+
+      if (mode === "bg") {
+        wave = p.bgWave; f1 = p.bgStart; f2 = p.bgEnd; peak = p.bgGain; dur = p.bgDur;
+      } else if (mode === "flee") {
+        wave = p.fleeWave; f1 = p.fleeStart; f2 = p.fleeEnd; peak = p.fleeGain; dur = 0.09;
+      } else if (mode === "add") {
+        wave = p.addWave; f1 = p.addStart; f2 = p.addEnd; peak = p.addGain; dur = 0.1;
+      } else if (mode === "del") {
+        wave = p.delWave; f1 = p.delStart; f2 = p.delEnd; peak = p.delGain; dur = 0.11;
+      } else if (mode === "mode") {
+        wave = p.modeWave; f1 = p.modeStart; f2 = p.modeEnd; peak = p.modeGain; dur = 0.09;
+      }
+
+      osc.type = wave;
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+      gain.gain.setValueAtTime(peak, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.01);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.015);
+    } catch (e) {}
+  }
+
+  const orbs = [];
+  let pointerPos = { x: -9999, y: -9999, active: false };
+  let lastFleeSound = 0;
+
+  (function initOrbs() {
+    const layer = document.getElementById("bgLayer");
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement("span");
+      const size = 16 + (i % 4) * 11;
+      const isRing = i % 3 === 0;
+      el.className = "orb" + (isRing ? " ring" : "");
+      el.style.width = size + "px";
+      el.style.height = size + "px";
+      layer.appendChild(el);
+
+      orbs.push({
+        el,
+        size,
+        isRing,
+        x: ((i * 97 + 40) % Math.max(200, w - 60)),
+        y: ((i * 131 + 50) % Math.max(200, h - 60)),
+        vx: ((i % 2 === 0 ? 1 : -1) * (0.35 + (i % 3) * 0.18)),
+        vy: (-0.55 - (i % 4) * 0.22),
+        fleeVx: 0,
+        fleeVy: 0,
+        angle: i * 25
+      });
+    }
+  })();
+
+  function triggerFleeAt(px, py, playAlert) {
+    pointerPos.x = px;
+    pointerPos.y = py;
+    pointerPos.active = true;
+    let movedAny = false;
+
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      const cx = o.x + o.size * 0.5;
+      const cy = o.y + o.size * 0.5;
+      const dx = cx - px;
+      const dy = cy - py;
+      const dist = Math.hypot(dx, dy);
+      const triggerRadius = o.size * 0.5 + 85;
+
+      if (dist < triggerRadius && dist > 0.001) {
+        const force = ((triggerRadius - dist) / triggerRadius) * 8.5 + 3.2;
+        o.fleeVx += (dx / dist) * force;
+        o.fleeVy += (dy / dist) * force;
+        movedAny = true;
+      }
+    }
+
+    if (movedAny && playAlert) {
+      const now = Date.now();
+      if (now - lastFleeSound > 160) {
+        playSound("flee");
+        lastFleeSound = now;
+      }
+    }
+  }
+
+  document.addEventListener("pointermove", function (e) {
+    if (!e.target.closest("#calcCard, #themeBar")) {
+      triggerFleeAt(e.clientX, e.clientY, false);
+    }
+  }, { passive: true });
+
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("#calcCard")) {
+      if (!e.target.closest("button")) playSound("calc");
+    } else if (e.target.closest("#themeBar")) {
+      if (!e.target.closest("button")) playSound("calc");
+    } else {
+      playSound("bg");
+      triggerFleeAt(e.clientX, e.clientY, true);
+    }
+  });
+
+  function stepOrbs() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+
+      if (pointerPos.active) {
+        const cx = o.x + o.size * 0.5;
+        const cy = o.y + o.size * 0.5;
+        const dx = cx - pointerPos.x;
+        const dy = cy - pointerPos.y;
+        const dist = Math.hypot(dx, dy);
+        const radius = o.size * 0.5 + 75;
+        if (dist < radius && dist > 0.001) {
+          const push = ((radius - dist) / radius) * 0.9;
+          o.fleeVx += (dx / dist) * push;
+          o.fleeVy += (dy / dist) * push;
+        }
+      }
+
+      o.x += o.vx + o.fleeVx;
+      o.y += o.vy + o.fleeVy;
+      o.fleeVx *= 0.91;
+      o.fleeVy *= 0.91;
+      o.angle = (o.angle + (o.isRing ? 1.4 : 0.7)) % 360;
+
+      if (o.x < 6) { o.x = 6; o.vx = Math.abs(o.vx); o.fleeVx = Math.abs(o.fleeVx) * 0.6; }
+      if (o.x > w - o.size - 6) { o.x = Math.max(6, w - o.size - 6); o.vx = -Math.abs(o.vx); o.fleeVx = -Math.abs(o.fleeVx) * 0.6; }
+
+      if (o.y < -o.size) {
+        o.y = h + 10;
+        o.x = Math.random() * Math.max(100, w - o.size);
+        o.fleeVx = 0;
+        o.fleeVy = 0;
+      } else if (o.y > h + 20) {
+        o.y = h + 15;
+        o.fleeVy = -Math.abs(o.fleeVy) * 0.5;
+      }
+
+      o.el.style.transform = "translate3d(" + o.x.toFixed(1) + "px," + o.y.toFixed(1) + "px,0) rotate(" + o.angle.toFixed(1) + "deg)";
+    }
+
+    requestAnimationFrame(stepOrbs);
+  }
+  requestAnimationFrame(stepOrbs);
+
+  function updateUnit() {
+    const opt = document.getElementById("foodSelect").selectedOptions[0];
+    const u = opt.dataset.u;
+    const qty = document.getElementById("qtyInput");
+    document.getElementById("qtyLabel").textContent = "Quantity (" + u + ")";
+    qty.placeholder = u === "piece" ? "e.g. 4" : u === "ml" ? "e.g. 500" : u === "cup" ? "e.g. 2" : "e.g. 50";
+  }
+
+  function roundProt(val) {
+    return Math.round(val * 10) / 10;
+  }
+
+  function updateTotals() {
+    document.getElementById("totalKcal").textContent = totalKcal;
+    document.getElementById("totalProtein").textContent = roundProt(totalProtein);
+  }
+
+  function addFood() {
+    playSound("add");
+    const sel = document.getElementById("foodSelect");
+    const qtyEl = document.getElementById("qtyInput");
+    const qty = parseFloat(qtyEl.value);
+    if (!qty || qty <= 0) return;
+
+    const opt = sel.selectedOptions[0];
+    const name = opt.text.split(" (")[0];
+    const cal = Math.round(parseFloat(opt.value) * qty);
+    const prot = roundProt(parseFloat(opt.dataset.p || 0) * qty);
+
+    totalKcal += cal;
+    totalProtein += prot;
+
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML =
+      '<div><div class="item-title">' + name + '</div><div class="item-sub">Qty: ' + qty + ' ' + opt.dataset.u + '</div></div>' +
+      '<div class="item-right"><div class="badges"><span class="kcal-pill">' + cal + ' kcal</span><span class="prot-pill">' + prot + ' g protein</span></div>' +
+      '<button class="del-btn" onclick="delFood(this,' + cal + ',' + prot + ')">×</button></div>';
+
+    document.getElementById("foodList").appendChild(row);
+    updateTotals();
+    qtyEl.value = "";
+  }
+
+  function delFood(btn, cal, prot) {
+    playSound("del");
+    btn.closest(".item").remove();
+    totalKcal -= cal;
+    totalProtein = Math.max(0, totalProtein - prot);
+    updateTotals();
+  }
+
+  function clearAll() {
+    playSound("del");
+    document.getElementById("foodList").innerHTML = "";
+    totalKcal = 0;
+    totalProtein = 0;
+    updateTotals();
+  }
+</script>
+
+</body>
+</html>
